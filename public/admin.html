@@ -56,12 +56,13 @@
 </style>
 </head>
 <body>
-<div id="login">
+<form id="login" autocomplete="on">
   <h1 class="gold-text">Удирдлага</h1>
-  <input type="password" id="pw" placeholder="Нууц үг" autofocus>
-  <button class="btn-gold" id="loginBtn">Нэвтрэх</button>
+  <input type="text" name="username" value="admin" autocomplete="username" hidden>
+  <input type="password" id="pw" name="password" placeholder="Нууц үг" autocomplete="current-password" autofocus>
+  <button type="submit" class="btn-gold" id="loginBtn">Нэвтрэх</button>
   <div class="err" id="err"></div>
-</div>
+</form>
 
 <div class="wrap" id="app" hidden>
   <header>
@@ -118,7 +119,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => (t.style.display = 'none'), 2200); }
 
 async function api(path, body, isForm) {
-  const opt = { method: 'POST', headers: { 'x-admin-password': PW } };
+  const opt = { method: 'POST', headers: { 'x-admin-password': encodeURIComponent(PW) } };
   if (isForm) opt.body = body; else { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body || {}); }
   const r = await fetch('/api/admin/' + path, opt);
   const j = await r.json().catch(() => ({}));
@@ -127,16 +128,20 @@ async function api(path, body, isForm) {
 }
 
 async function login() {
-  PW = $('#pw').value || PW;
+  PW = ($('#pw').value || PW).trim();
+  if (!PW) { $('#err').textContent = 'Нууц үгээ оруулна уу'; return; }
+  $('#err').textContent = '';
   try {
     await api('login');
     sessionStorage.setItem('ms_pw', PW);
     $('#login').hidden = true; $('#app').hidden = false;
     connect(); loadQr();
-  } catch (e) { $('#err').textContent = e.message; }
+  } catch (e) {
+    sessionStorage.removeItem('ms_pw'); PW = '';
+    $('#err').textContent = e.message; $('#pw').select();
+  }
 }
-$('#loginBtn').onclick = login;
-$('#pw').onkeydown = (e) => e.key === 'Enter' && login();
+$('#login').addEventListener('submit', (e) => { e.preventDefault(); login(); });
 $('#logout').onclick = (e) => { e.preventDefault(); sessionStorage.removeItem('ms_pw'); location.reload(); };
 if (PW) login();
 

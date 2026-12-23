@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || '').trim() || 'admin123';
 const STORAGE_DIR = process.env.STORAGE_DIR || path.join(__dirname, 'data');
 const UPLOAD_DIR = path.join(STORAGE_DIR, 'uploads');
 const STATE_FILE = path.join(STORAGE_DIR, 'state.json');
@@ -124,7 +124,9 @@ function voteUrlFor(req) {
   return `${proto}://${host}/vote`;
 }
 function requireAdmin(req, res, next) {
-  const pw = req.get('x-admin-password') || '';
+  let pw = req.get('x-admin-password') || '';
+  try { pw = decodeURIComponent(pw); } catch {}
+  pw = pw.trim();
   const a = Buffer.from(pw);
   const b = Buffer.from(ADMIN_PASSWORD);
   if (a.length === b.length && crypto.timingSafeEqual(a, b)) return next();
@@ -149,7 +151,7 @@ for (const f of ['cinzel', 'cormorant-garamond', 'montserrat', 'great-vibes']) {
 app.get('/api/state', (req, res) => res.json(publicState()));
 
 app.get('/api/events', (req, res) => {
-  const admin = req.query.pw === ADMIN_PASSWORD;
+  const admin = String(req.query.pw || '').trim() === ADMIN_PASSWORD;
   res.set({
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-cache, no-transform',
