@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="mn">
 <head>
 <meta charset="utf-8">
@@ -7,10 +7,11 @@
 <link rel="stylesheet" href="/theme.css">
 <style>
   html, body { overflow: hidden; background: #000; }
-  #viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+  html, body { margin: 0; width: 100%; height: 100%; }
+  #viewport { position: fixed; inset: 0; overflow: hidden; background: #000; }
   #stage {
-    position: relative; width: 2560px; height: 1024px; flex: none; overflow: hidden;
-    transform-origin: center center;
+    position: absolute; left: 0; top: 0; width: 2560px; height: 1024px; overflow: hidden;
+    transform-origin: 0 0;
     background:
       radial-gradient(ellipse 1300px 600px at 50% 46%, rgba(190, 20, 32, .55), transparent 70%),
       radial-gradient(ellipse 2000px 900px at 50% 40%, #4a0412 0%, #22000a 60%, #0c0006 100%);
@@ -180,6 +181,16 @@
   #confetti { position: absolute; inset: 0; z-index: 15; pointer-events: none; }
   #fs { position: fixed; right: 12px; bottom: 12px; z-index: 50; opacity: 0; transition: opacity .3s; font: 600 12px var(--sans); background: rgba(0,0,0,.6); color: #fff; border: 1px solid #555; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
   body:hover #fs { opacity: .8; }
+  #calib {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60; display: none;
+    background: rgba(0,0,0,.85); color: #fff; border: 2px solid #f3d27a; border-radius: 14px; padding: 22px 28px;
+    font: 500 18px/1.6 var(--sans); white-space: pre; pointer-events: none;
+  }
+  #calib.show { display: block; }
+  body.calibrating #stage { outline: 4px dashed #00e5ff; outline-offset: -4px; }
+  body.calibrating #stage::before, body.calibrating #stage::after { content: ''; position: absolute; z-index: 99; background: #00e5ff; pointer-events: none; }
+  body.calibrating #stage::before { left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; }
+  body.calibrating #stage::after { top: calc(50% - 1px); left: 0; right: 0; height: 2px; }
 </style>
 </head>
 <body>
@@ -225,7 +236,8 @@
     <div id="final"><b class="gold-text" id="finalNum"></b></div>
   </div>
 </div>
-<button id="fs" onclick="document.documentElement.requestFullscreen?.()">⛶ Бүтэн дэлгэц (F)</button>
+<button id="fs" onclick="document.documentElement.requestFullscreen?.()">⛶ Бүтэн дэлгэц (F) · Тохируулга (C)</button>
+<div id="calib"></div>
 
 <script>
 const $ = (s) => document.querySelector(s);
@@ -233,12 +245,79 @@ const stage = $('#stage');
 const W = 2560, H = 1024;
 
 // ---------- scale 2560x1024 LED stage to window ----------
+// Placement modes (saved per browser, or forced with ?x=&y=&w=&h= in the URL):
+//   auto    - fill the window; small aspect differences are stretched away, big ones letterboxed and centred
+//   fill    - always stretch to the whole window
+//   contain - keep exact proportions, centred
+//   manual  - exact pixel box (x, y, w, h) for LED processors that only show part of the PC output
+const LS = 'ms_led_layout';
+let calibOn = false, calibTimer = null;
+const q = new URLSearchParams(location.search);
+let L = Object.assign({ mode: 'auto', x: 0, y: 0, w: W, h: H }, JSON.parse(localStorage.getItem(LS) || '{}'));
+if (q.has('w') || q.has('x')) L = { mode: 'manual', x: +q.get('x') || 0, y: +q.get('y') || 0, w: +q.get('w') || W, h: +q.get('h') || H };
+
 function fit() {
-  const s = Math.min(innerWidth / W, innerHeight / H);
-  stage.style.transform = `scale(${s})`;
+  const vw = innerWidth, vh = innerHeight;
+  let x, y, sx, sy;
+  if (L.mode === 'manual') {
+    x = L.x; y = L.y; sx = L.w / W; sy = L.h / H;
+  } else {
+    const s = Math.min(vw / W, vh / H);
+    const off = Math.abs((vw / vh) / (W / H) - 1);
+    if (L.mode === 'fill' || (L.mode === 'auto' && off < 0.1)) { sx = vw / W; sy = vh / H; }
+    else { sx = sy = s; }
+    x = (vw - W * sx) / 2; y = (vh - H * sy) / 2;
+  }
+  stage.style.transform = `translate(${x}px, ${y}px) scale(${sx}, ${sy})`;
+  showCalib();
 }
-addEventListener('resize', fit); fit();
-addEventListener('keydown', (e) => { if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen?.(); });
+addEventListener('resize', fit);
+fit();
+
+function showCalib() {
+  const box = $('#calib');
+  if (!calibOn) { box.classList.remove('show'); document.body.classList.remove('calibrating'); return; }
+  document.body.classList.add('calibrating');
+  box.classList.add('show');
+  box.textContent =
+`LED ТОХИРУУЛГА   (C — хаах)
+Цонх: ${innerWidth} × ${innerHeight}
+Горим: ${L.mode}${L.mode === 'manual' ? `   x=${L.x} y=${L.y}  ${L.w}×${L.h}` : ''}
+
+1  Автомат (цонхыг дүүргэнэ)
+2  Сунгаж дүүргэх
+3  Харьцаагаа хадгалж голлуулах
+4  Гараар:  ← → ↑ ↓ зөөх · Shift+сум 10px
+          [ ]  өргөн · - =  өндөр
+0  Анхны тохиргоо`;
+  clearTimeout(calibTimer);
+  calibTimer = setTimeout(() => { calibOn = false; showCalib(); }, 20000);
+}
+function save() { localStorage.setItem(LS, JSON.stringify(L)); fit(); }
+
+addEventListener('keydown', (e) => {
+  const k = e.key;
+  if (k === 'f' || k === 'F') return document.documentElement.requestFullscreen?.();
+  if (k === 'c' || k === 'C') { calibOn = !calibOn; return showCalib(); }
+  if (!calibOn) return;
+  const step = e.shiftKey ? 10 : 1;
+  if (k === '1') L.mode = 'auto';
+  else if (k === '2') L.mode = 'fill';
+  else if (k === '3') L.mode = 'contain';
+  else if (k === '4' && L.mode !== 'manual') L = { mode: 'manual', x: 0, y: 0, w: innerWidth, h: innerHeight };
+  else if (k === '0') L = { mode: 'auto', x: 0, y: 0, w: W, h: H };
+  else if (L.mode === 'manual' && k === 'ArrowLeft') L.x -= step;
+  else if (L.mode === 'manual' && k === 'ArrowRight') L.x += step;
+  else if (L.mode === 'manual' && k === 'ArrowUp') L.y -= step;
+  else if (L.mode === 'manual' && k === 'ArrowDown') L.y += step;
+  else if (L.mode === 'manual' && k === '[') L.w -= step;
+  else if (L.mode === 'manual' && k === ']') L.w += step;
+  else if (L.mode === 'manual' && k === '-') L.h -= step;
+  else if (L.mode === 'manual' && (k === '=' || k === '+')) L.h += step;
+  else return;
+  e.preventDefault();
+  save();
+});
 
 // ---------- sparkles ----------
 (() => {
@@ -382,8 +461,8 @@ async function revealResults(instant) {
   order.filter((o) => o.v === max && max > 0).forEach((o) => {
     o.el.classList.add('winner');
     if (!instant) {
-      const r = o.el.getBoundingClientRect(), sr = stage.getBoundingClientRect(), sc = sr.width / W;
-      confetti((r.left + r.width / 2 - sr.left) / sc, (r.top - sr.top) / sc + 120);
+      const r = o.el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      confetti((r.left + r.width / 2 - sr.left) / (sr.width / W), (r.top - sr.top) / (sr.height / H) + 120);
     }
   });
   stage.classList.add('done');
