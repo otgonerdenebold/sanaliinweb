@@ -81,9 +81,9 @@
     -webkit-mask: radial-gradient(closest-side, #000 55%, transparent 100%); mask: radial-gradient(closest-side, #000 55%, transparent 100%);
     transition: opacity 1.2s, transform 1.2s;
   }
-  .center { position: absolute; left: 50%; top: 200px; width: 640px; transform: translateX(-50%); z-index: 6; text-align: center; }
+  .center { position: absolute; left: 50%; top: 188px; width: 640px; transform: translateX(-50%); z-index: 6; text-align: center; }
   .qr-frame {
-    width: 310px; height: 310px; margin: 0 auto; padding: 6px; border-radius: 22px; position: relative;
+    width: 360px; height: 360px; margin: 0 auto; padding: 6px; border-radius: 22px; position: relative;
     background: var(--gold); box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 0 60px rgba(243,210,122,.35), 0 20px 60px rgba(0,0,0,.6);
     transition: opacity .9s, transform .9s cubic-bezier(.6,-0.3,.4,1.3), filter .9s;
   }
@@ -100,10 +100,10 @@
     font: 800 30px/1.25 var(--sans); letter-spacing: .06em; color: var(--gold-300); text-transform: uppercase;
   }
   .phase-closed .qr-frame .closed-veil { opacity: 1; }
-  .hint { margin-top: 22px; font: 700 20px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-100); white-space: nowrap; }
-  .hint small { display: block; margin-top: 5px; font: 500 14px var(--sans); letter-spacing: .04em; text-transform: none; color: rgba(255,243,196,.6); }
+  .hint { margin-top: 14px; font: 700 20px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-100); white-space: nowrap; }
+  .hint small { display: none; margin-top: 5px; font: 500 14px var(--sans); letter-spacing: .04em; text-transform: none; color: rgba(255,243,196,.6); }
 
-  .timer { margin-top: 8px; height: 66px; display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; transition: opacity .4s; }
+  .timer { margin-top: 6px; height: 66px; display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; transition: opacity .4s; }
   .phase-voting .timer { opacity: 1; }
   .timer .num { font: 700 46px/1 var(--display); letter-spacing: .06em; }
   .timer .bar { width: 340px; height: 6px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; }
@@ -157,16 +157,23 @@
   }
   .card .crown svg { display: block; margin: 0 auto 4px; width: 74px; filter: drop-shadow(0 0 14px rgba(255,220,120,.9)); }
   .card .crown em { font-style: normal; display: inline-block; padding: 6px 16px; border-radius: 999px; background: var(--gold); }
-  .card.winner { transform: scale(1.12); z-index: 7; }
+  .card.winner { transform: scale(1.12); z-index: 9; }
   .card.winner .frame { box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 80px rgba(255,214,110,.75), 0 0 160px rgba(255,80,60,.4); animation: glow 1.6s infinite alternate; }
   .card.winner .crown { opacity: 1; transform: translateX(-50%) scale(1); }
   .card.winner .num-badge { opacity: 0; }
   @keyframes glow { to { box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 120px rgba(255,214,110,.95), 0 0 220px rgba(255,80,60,.55); } }
   .phase-results.done .card:not(.winner) { filter: brightness(.72) saturate(.85); }
+  #spot { position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: 0; transition: opacity 1.4s;
+    background: radial-gradient(ellipse 760px 560px at 50% 60%, rgba(255,200,120,.10) 0%, transparent 45%, rgba(8,0,3,.86) 80%); }
+  .spotlight #spot { opacity: 1; }
+  .phase-results.spotlight .results-head { opacity: 0; transition: opacity .8s; }
+  .spotlight .card:not(.winner) { filter: brightness(.45) saturate(.6); }
+  .card { opacity: 1; }
+  .card.behind { opacity: 0; transition: opacity .6s !important; }
 
   #c1 { left: 205px;  top: 300px; }
   #c2 { left: 635px;  top: 520px; }
-  #c3 { left: 1155px; top: 672px; transition: top .9s ease, transform .8s cubic-bezier(.3,1.4,.5,1), filter .8s; }
+  #c3 { left: 1155px; top: 676px; transition: top .9s ease, transform .8s cubic-bezier(.3,1.4,.5,1), filter .8s; }
   #c4 { left: 1675px; top: 520px; }
   #c5 { left: 2105px; top: 300px; }
   /* during results the centre card needs room for the heading above */
@@ -232,6 +239,7 @@
     </div>
 
     <div id="cards"></div>
+    <div id="spot"></div>
     <canvas id="confetti" width="2560" height="1024"></canvas>
     <div id="final"><b class="gold-text" id="finalNum"></b></div>
   </div>
@@ -423,6 +431,7 @@ function apply(next) {
   if (S.phase !== 'results') {
     revealToken++;
     stage.classList.remove('done');
+    clearSpotlight();
     document.querySelectorAll('.card').forEach((c) => c.classList.remove('revealed', 'winner'));
   }
   if (prevPhase === 'results' && S.phase !== 'results') loadQr();
@@ -435,6 +444,7 @@ async function revealResults(instant) {
   const cards = [...document.querySelectorAll('.card')];
   cards.forEach((c) => c.classList.remove('revealed', 'winner'));
   stage.classList.remove('done');
+  clearSpotlight();
   const order = cards.map((el) => ({ el, v: res[el.dataset.id] || 0 })).sort((a, b) => a.v - b.v);
   const max = Math.max(0, ...order.map((o) => o.v));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -458,15 +468,45 @@ async function revealResults(instant) {
     await wait(last ? 300 : 900);
   }
   if (token !== revealToken) return;
-  order.filter((o) => o.v === max && max > 0).forEach((o) => {
-    o.el.classList.add('winner');
-    if (!instant) {
-      const r = o.el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-      confetti((r.left + r.width / 2 - sr.left) / (sr.width / W), (r.top - sr.top) / (sr.height / H) + 120);
-    }
-  });
+  const winners = order.filter((o) => o.v === max && max > 0).map((o) => o.el);
+  winners.forEach((el) => el.classList.add('winner'));
   stage.classList.add('done');
-  if (!instant) { setTimeout(() => confetti(520, 200, 180), 500); setTimeout(() => confetti(W - 520, 200, 180), 900); }
+  if (!winners.length) return;
+  if (!instant) {
+    await wait(1100);
+    if (token !== revealToken) return;
+  }
+  spotlight(winners, instant);
+  if (!instant) {
+    setTimeout(() => confetti(W / 2, 330, 260), 1100);
+    setTimeout(() => confetti(560, 220, 180), 1500);
+    setTimeout(() => confetti(W - 560, 220, 180), 1800);
+  }
+}
+
+// move the winner(s) to the centre of the stage and enlarge them
+const SPOT = { y: 610, scale: 1.4, gap: 560 };
+function spotlight(els, instant) {
+  stage.classList.add('spotlight');
+  els.forEach((el, i) => {
+    const cx = el.offsetLeft + el.offsetWidth / 2, cy = el.offsetTop + el.offsetHeight / 2;
+    const tx = W / 2 + (i - (els.length - 1) / 2) * SPOT.gap - cx;
+    const scale = els.length > 2 ? 1.15 : SPOT.scale;
+    el.style.transition = instant ? 'none' : 'transform 1.4s cubic-bezier(.2,.9,.25,1), top .9s ease, filter .8s';
+    el.style.transform = `translate(${tx}px, ${SPOT.y - cy}px) scale(${scale})`;
+    // hide any other card that would sit behind the enlarged winner
+    const hw = el.offsetWidth * scale / 2 + 40, hh = el.offsetHeight * scale / 2 + 40;
+    const bx = cx + tx, by = SPOT.y;
+    document.querySelectorAll('.card:not(.winner)').forEach((o) => {
+      const overlap = o.offsetLeft < bx + hw && o.offsetLeft + o.offsetWidth > bx - hw &&
+                      o.offsetTop < by + hh && o.offsetTop + o.offsetHeight > by - hh;
+      if (overlap) o.classList.add('behind');
+    });
+  });
+}
+function clearSpotlight() {
+  stage.classList.remove('spotlight');
+  document.querySelectorAll('.card').forEach((c) => { c.style.transform = ''; c.style.transition = ''; c.classList.remove('behind'); });
 }
 
 // ---------- countdown ----------
