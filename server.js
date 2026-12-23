@@ -14,8 +14,9 @@ const STATE_FILE = path.join(STORAGE_DIR, 'state.json');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 // ---------- state ----------
+const DEFAULT_NAMES = ['Ягаан матар', 'Неон муур', 'Эрдэнийн хатан', 'Шар шувуу', 'Толин морь'];
 const defaultState = () => ({
-  contestants: [1, 2, 3, 4, 5].map((n) => ({ id: n, name: `Маск №${n}`, photo: `/img/mask${n}.jpg` })),
+  contestants: [1, 2, 3, 4, 5].map((n) => ({ id: n, name: DEFAULT_NAMES[n - 1], photo: `/img/mask${n}.jpg` })),
   phase: 'idle', // idle | voting | closed | results
   duration: 60,
   endsAt: null,
@@ -31,6 +32,10 @@ try {
 } catch {
   state = defaultState();
 }
+// names that were never edited follow the current defaults
+state.contestants.forEach((c) => {
+  if (c.name === `Маск №${c.id}`) c.name = DEFAULT_NAMES[c.id - 1] || c.name;
+});
 
 let saveTimer = null;
 function save() {
@@ -142,7 +147,7 @@ const pub = path.join(__dirname, 'public');
 app.get('/', (req, res) => res.sendFile(path.join(pub, 'display.html')));
 app.get('/vote', (req, res) => res.sendFile(path.join(pub, 'vote.html')));
 app.get('/admin', (req, res) => res.sendFile(path.join(pub, 'admin.html')));
-app.use(express.static(pub));
+app.use(express.static(pub, { maxAge: 0 }));
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '1h' }));
 for (const f of ['cinzel', 'cormorant-garamond', 'montserrat', 'great-vibes']) {
   app.use(`/fs/${f}`, express.static(path.join(__dirname, 'node_modules/@fontsource', f), { maxAge: '7d' }));
