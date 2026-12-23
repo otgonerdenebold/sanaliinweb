@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>Masked Singer — Удирдлага</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/theme.css">
+<style>
+  body { min-height: 100vh; background: radial-gradient(ellipse at 50% 0%, #4a0412, #1a0008 60%, #0c0006); padding: 24px; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  header h1 { font: 700 30px var(--display); }
+  header nav a { color: var(--gold-300); font-size: 14px; margin-left: 16px; }
+  .panel { margin-top: 20px; padding: 22px; border-radius: 16px; background: rgba(20,0,6,.6); border: 1px solid rgba(243,210,122,.3); }
+  .panel h2 { font: 700 14px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-300); margin-bottom: 16px; }
+  .ctrl { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; }
+  @media (max-width: 800px) { .ctrl { grid-template-columns: 1fr; } }
+  .big { display: flex; align-items: baseline; gap: 14px; }
+  .big .ph { font: 700 15px var(--sans); text-transform: uppercase; letter-spacing: .1em; padding: 6px 12px; border-radius: 999px; background: #3d0010; border: 1px solid var(--gold-500); color: var(--gold-100); }
+  .big .tm { font: 700 54px var(--display); }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .btns button { padding: 18px 10px; font-size: 15px; }
+  .btn-red { font: 700 15px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: linear-gradient(#e0262f, #8f0612); border: 0; border-radius: 999px; cursor: pointer; box-shadow: 0 6px 20px rgba(224,38,47,.35); }
+  .btn-dark { font: 700 15px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--gold-100); background: transparent; border: 1.5px solid rgba(243,210,122,.5); border-radius: 999px; cursor: pointer; }
+  button:disabled { opacity: .35; cursor: not-allowed; filter: grayscale(.7); }
+  label { font-size: 13px; color: rgba(255,243,196,.75); display: block; margin-bottom: 6px; }
+  input[type=text], input[type=number], input[type=password] { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(243,210,122,.4); background: rgba(0,0,0,.35); color: #fff; font: 500 16px var(--sans); }
+  .dur { display: flex; gap: 8px; align-items: end; margin-top: 16px; flex-wrap: wrap; }
+  .dur > div { flex: 1; min-width: 120px; }
+  .chip { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(243,210,122,.35); background: transparent; color: var(--gold-100); cursor: pointer; font: 600 14px var(--sans); }
+  .live-row { display: grid; grid-template-columns: 44px 1fr 60px; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .live-row img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-500); }
+  .live-row .bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; margin-top: 4px; }
+  .live-row .bar b { display: block; height: 100%; background: var(--gold-h); transition: width .4s; }
+  .live-row .nm { font-weight: 600; font-size: 14px; }
+  .live-row .v { font: 700 22px var(--display); text-align: right; }
+  .total { margin-top: 6px; font-size: 14px; color: rgba(255,243,196,.75); }
+  .cgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .cgrid { grid-template-columns: repeat(2, 1fr); } }
+  .ced { text-align: center; }
+  .ced .ph { aspect-ratio: 5/6; border-radius: 80px 80px 10px 10px; background: #200006 center / cover; border: 3px solid var(--gold-500); cursor: pointer; position: relative; }
+  .ced .ph span { position: absolute; left: 0; right: 0; bottom: 8px; font-size: 12px; background: rgba(0,0,0,.6); padding: 4px; }
+  .ced input[type=text] { margin-top: 10px; text-align: center; }
+  .ced .acts { display: flex; gap: 6px; margin-top: 8px; }
+  .ced .acts button { flex: 1; padding: 9px 4px; font-size: 12px; }
+  .ced input[type=file] { display: none; }
+  .qrbox { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .qrbox .q { width: 130px; height: 130px; background: #fffaf0; border-radius: 10px; padding: 6px; }
+  .qrbox .q svg { width: 100%; height: 100%; }
+  .qrbox .f { flex: 1; min-width: 260px; }
+  #login { max-width: 360px; margin: 14vh auto 0; text-align: center; }
+  #login h1 { font: 700 34px var(--display); margin-bottom: 20px; }
+  #login button { width: 100%; margin-top: 12px; }
+  .err { color: #ff8080; font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .toast { position: fixed; right: 20px; bottom: 20px; background: #fff3c4; color: #2a0a00; padding: 12px 18px; border-radius: 10px; font-weight: 600; display: none; }
+</style>
+</head>
+<body>
+<div id="login">
+  <h1 class="gold-text">Удирдлага</h1>
+  <input type="password" id="pw" placeholder="Нууц үг" autofocus>
+  <button class="btn-gold" id="loginBtn">Нэвтрэх</button>
+  <div class="err" id="err"></div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <h1 class="silver-text">MASKED SINGER · Удирдлага</h1>
+    <nav><a href="/" target="_blank">Дэлгэц нээх ↗</a><a href="/vote" target="_blank">Санал өгөх хуудас ↗</a><a href="#" id="logout">Гарах</a></nav>
+  </header>
+
+  <div class="panel ctrl">
+    <div>
+      <h2>Санал хураалт</h2>
+      <div class="big"><span class="ph" id="phase">—</span><span class="tm gold-text" id="tm">00:00</span></div>
+      <div class="dur">
+        <div><label>Хугацаа (секунд)</label><input type="number" id="duration" min="5" max="3600" value="60"></div>
+        <button class="chip" data-d="30">30с</button><button class="chip" data-d="60">1 мин</button><button class="chip" data-d="120">2 мин</button><button class="chip" data-d="180">3 мин</button>
+      </div>
+      <div class="btns">
+        <button class="btn-gold" id="start">▶ Эхлэх</button>
+        <button class="btn-red" id="stop">■ Одоо хаах</button>
+        <button class="btn-gold" id="results" style="grid-column: 1 / -1">★ Үр дүнг харах</button>
+        <button class="btn-dark" id="reset" style="grid-column: 1 / -1">↺ Шинэчлэх (саналыг устгаж, QR-т буцах)</button>
+      </div>
+    </div>
+    <div>
+      <h2>Шууд санал (зөвхөн танд харагдана)</h2>
+      <div id="live"></div>
+      <div class="total">Нийт: <b id="total">0</b> санал</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Оролцогчид — зураг дээр дарж солино</h2>
+    <div class="cgrid" id="cgrid"></div>
+  </div>
+
+  <div class="panel">
+    <h2>QR холбоос</h2>
+    <div class="qrbox">
+      <div class="q" id="q"></div>
+      <div class="f">
+        <label>QR-т орох хаяг (хоосон бол автоматаар)</label>
+        <input type="text" id="voteUrl" placeholder="https://.../vote">
+        <div style="margin-top:8px;font-size:13px;color:rgba(255,243,196,.7)">Одоогийн хаяг: <b id="curUrl"></b></div>
+        <button class="btn-dark" id="saveUrl" style="margin-top:10px;padding:10px 18px">Хадгалах</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let PW = sessionStorage.getItem('ms_pw') || '', S = null, offset = 0, es = null;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => (t.style.display = 'none'), 2200); }
+
+async function api(path, body, isForm) {
+  const opt = { method: 'POST', headers: { 'x-admin-password': PW } };
+  if (isForm) opt.body = body; else { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body || {}); }
+  const r = await fetch('/api/admin/' + path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Алдаа');
+  apply(j); return j;
+}
+
+async function login() {
+  PW = $('#pw').value || PW;
+  try {
+    await api('login');
+    sessionStorage.setItem('ms_pw', PW);
+    $('#login').hidden = true; $('#app').hidden = false;
+    connect(); loadQr();
+  } catch (e) { $('#err').textContent = e.message; }
+}
+$('#loginBtn').onclick = login;
+$('#pw').onkeydown = (e) => e.key === 'Enter' && login();
+$('#logout').onclick = (e) => { e.preventDefault(); sessionStorage.removeItem('ms_pw'); location.reload(); };
+if (PW) login();
+
+function connect() {
+  es?.close();
+  es = new EventSource('/api/events?pw=' + encodeURIComponent(PW));
+  es.onmessage = (e) => apply(JSON.parse(e.data));
+}
+
+const phaseName = { idle: 'Бэлтгэл', voting: 'Санал авч байна', closed: 'Хаагдсан', results: 'Үр дүн гарсан' };
+let editKey = '';
+function apply(st) {
+  S = st; offset = S.serverNow - Date.now();
+  $('#phase').textContent = phaseName[S.phase];
+  if (document.activeElement !== $('#duration')) $('#duration').value = S.duration;
+  $('#start').disabled = S.phase === 'voting';
+  $('#start').textContent = S.phase === 'idle' ? '▶ Эхлэх' : S.phase === 'voting' ? '▶ Явагдаж байна' : '▶ Дахин эхлэх (шинэ тойрог)';
+  $('#stop').disabled = S.phase !== 'voting';
+  $('#results').disabled = S.phase === 'results' || S.phase === 'idle';
+  if (document.activeElement !== $('#voteUrl')) $('#voteUrl').value = S.voteUrl || '';
+
+  const res = S.results || {}, max = Math.max(1, ...Object.values(res));
+  $('#live').innerHTML = S.contestants.map((c) => `
+    <div class="live-row"><img src="${esc(c.photo)}"><div><div class="nm">${esc(c.name)}</div><div class="bar"><b style="width:${(res[c.id] || 0) / max * 100}%"></b></div></div><div class="v gold-text">${res[c.id] || 0}</div></div>`).join('');
+  $('#total').textContent = S.total;
+
+  const key = JSON.stringify(S.contestants);
+  if (key !== editKey) {
+    editKey = key;
+    $('#cgrid').innerHTML = S.contestants.map((c, i) => `
+      <div class="ced" data-id="${c.id}">
+        <div class="ph" style="background-image:url('${esc(c.photo)}')"><span>${i + 1} · Зураг солих</span></div>
+        <input type="file" accept="image/*">
+        <input type="text" value="${esc(c.name)}" maxlength="40">
+        <div class="acts"><button class="btn-gold save">Хадгалах</button><button class="btn-dark rp" title="Анхны маск зураг">Анхны зураг</button></div>
+      </div>`).join('');
+  }
+}
+
+$('#cgrid').addEventListener('click', async (e) => {
+  const box = e.target.closest('.ced'); if (!box) return;
+  const id = box.dataset.id;
+  if (e.target.closest('.ph')) return box.querySelector('input[type=file]').click();
+  if (e.target.closest('.save') || e.target.closest('.rp')) {
+    const fd = new FormData();
+    fd.append('name', box.querySelector('input[type=text]').value);
+    if (e.target.closest('.rp')) fd.append('resetPhoto', '1');
+    try { await api('contestant/' + id, fd, true); toast('Хадгаллаа'); } catch (err) { toast(err.message); }
+  }
+});
+$('#cgrid').addEventListener('change', async (e) => {
+  if (e.target.type !== 'file' || !e.target.files[0]) return;
+  const box = e.target.closest('.ced');
+  const fd = new FormData();
+  fd.append('photo', e.target.files[0]);
+  fd.append('name', box.querySelector('input[type=text]').value);
+  toast('Байршуулж байна…');
+  try { await api('contestant/' + box.dataset.id, fd, true); toast('Зураг солигдлоо'); } catch (err) { toast(err.message); }
+});
+
+document.querySelectorAll('.chip').forEach((b) => (b.onclick = () => ($('#duration').value = b.dataset.d)));
+$('#start').onclick = () => api('start', { duration: Number($('#duration').value) }).catch((e) => toast(e.message));
+$('#stop').onclick = () => api('stop').catch((e) => toast(e.message));
+$('#results').onclick = () => api('results').catch((e) => toast(e.message));
+$('#reset').onclick = () => { if (confirm('Бүх саналыг устгаж эхний байдалд буцаах уу?')) api('reset').catch((e) => toast(e.message)); };
+$('#saveUrl').onclick = async () => { try { await api('settings', { voteUrl: $('#voteUrl').value }); toast('Хадгаллаа'); loadQr(); } catch (e) { toast(e.message); } };
+
+async function loadQr() {
+  const r = await fetch('/api/qr').then((r) => r.json());
+  $('#q').innerHTML = r.svg; $('#curUrl').textContent = r.url;
+}
+
+(function tick() {
+  if (S) {
+    let sec = S.phase === 'voting' && S.endsAt ? Math.ceil(Math.max(0, S.endsAt - (Date.now() + offset)) / 1000) : (S.phase === 'idle' ? S.duration : 0);
+    $('#tm').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

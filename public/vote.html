@@ -1,0 +1,162 @@
+﻿<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>Masked Singer — Санал өгөх</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#22000a">
+<link rel="stylesheet" href="/theme.css">
+<style>
+  html { background: #0c0006; }
+  body {
+    min-height: 100vh; padding: 22px 16px calc(30px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(ellipse 120% 50% at 50% 0%, rgba(190,20,32,.55), transparent 70%),
+      radial-gradient(ellipse 140% 90% at 50% 30%, #4a0412, #22000a 60%, #0c0006);
+    background-attachment: fixed;
+  }
+  header { text-align: center; }
+  header .ub-logo { font-size: 14px; }
+  header h1 { margin-top: 14px; font: 900 40px/1 var(--display); filter: drop-shadow(0 2px 0 rgba(60,0,10,.9)); }
+  header .sub { font: 400 30px/1.2 var(--script); }
+  .status {
+    margin: 18px auto 0; max-width: 460px; text-align: center; padding: 14px 16px; border-radius: 14px;
+    background: rgba(20,0,6,.55); border: 1.5px solid rgba(243,210,122,.45);
+  }
+  .status .t { font: 700 15px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--gold-100); }
+  .status .time { font: 700 36px/1.1 var(--display); margin-top: 4px; }
+  .status .bar { height: 5px; border-radius: 5px; background: rgba(255,255,255,.12); overflow: hidden; margin-top: 8px; }
+  .status .bar b { display: block; height: 100%; background: var(--gold-h); transform-origin: left; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 460px; margin: 20px auto 0; }
+  .c {
+    position: relative; border: 0; background: none; color: inherit; text-align: center; cursor: pointer; padding: 0;
+    -webkit-tap-highlight-color: transparent; transition: transform .15s, opacity .3s, filter .3s;
+  }
+  .c:active { transform: scale(.96); }
+  .c:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 7px); justify-self: center; }
+  .c .fr { padding: 3px; border-radius: 90px 90px 12px 12px; background: var(--gold); aspect-ratio: 5 / 6; box-shadow: 0 10px 26px rgba(0,0,0,.5); }
+  .c .ph { width: 100%; height: 100%; border-radius: 87px 87px 10px 10px; background: #200006 center / cover no-repeat; }
+  .c .n { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; font: 700 14px var(--display); color: #2a0a00; background: var(--gold); }
+  .c .nm { margin: -18px 6px 0; position: relative; padding: 8px 6px; border-radius: 10px; background: linear-gradient(#3a0010, #1a0006);
+    box-shadow: 0 0 0 1.5px var(--gold-500); font: 700 20px/1.1 var(--serif); text-transform: uppercase; }
+  .locked .c { pointer-events: none; }
+  .locked .c:not(.mine) { opacity: .4; filter: grayscale(.6); }
+  .c.mine .fr { box-shadow: 0 0 0 3px #fff3c4, 0 0 40px rgba(255,214,110,.8); }
+  .c.mine::after { content: '✓'; position: absolute; right: 8px; top: 18px; width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--gold); color: #2a0a00; font: 800 20px var(--sans); }
+
+  .modal { position: fixed; inset: 0; background: rgba(8,0,3,.8); backdrop-filter: blur(4px); display: none; place-items: center; padding: 24px; z-index: 10; }
+  .modal.open { display: grid; }
+  .sheet { width: 100%; max-width: 360px; text-align: center; padding: 26px 22px; border-radius: 20px; background: linear-gradient(#3d0010, #1a0006); box-shadow: 0 0 0 1.5px var(--gold-500), 0 20px 60px rgba(0,0,0,.6); }
+  .sheet .ph { width: 140px; height: 168px; margin: 0 auto; border-radius: 70px 70px 10px 10px; background: center / cover; box-shadow: 0 0 0 3px var(--gold-300); }
+  .sheet h3 { margin-top: 16px; font: 700 28px var(--serif); text-transform: uppercase; }
+  .sheet p { margin-top: 6px; color: rgba(255,243,196,.75); font-size: 14px; }
+  .sheet .row { display: flex; gap: 10px; margin-top: 20px; }
+  .sheet .row button { flex: 1; }
+  .btn-ghost { font: 600 15px var(--sans); color: var(--gold-100); background: transparent; border: 1.5px solid rgba(243,210,122,.5); border-radius: 999px; padding: 14px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #fff3c4; color: #2a0a00; font: 600 14px var(--sans); padding: 12px 18px; border-radius: 999px; display: none; z-index: 20; }
+</style>
+</head>
+<body>
+<header>
+  <div class="ub-logo"><i></i><span>UB GROUP<sup>™</sup></span></div>
+  <h1 class="silver-text">MASKED SINGER</h1>
+  <div class="sub gold-text">Masquerade Night</div>
+</header>
+
+<div class="status" id="status"><div class="t" id="st">Холбогдож байна…</div></div>
+<div class="grid locked" id="grid"></div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="ph" id="mph"></div>
+    <h3 class="gold-text" id="mname"></h3>
+    <p>Санал нэг л удаа өгөх боломжтой</p>
+    <div class="row">
+      <button class="btn-ghost" id="cancel">Болих</button>
+      <button class="btn-gold" id="confirm">Санал өгөх</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let S = null, offset = 0, pick = null, busy = false;
+let voterId = localStorage.getItem('ms_voter');
+if (!voterId) { voterId = (crypto.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2))); localStorage.setItem('ms_voter', voterId); }
+const votedKey = (r) => 'ms_voted_' + r;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => (t.style.display = 'none'), 2600); }
+
+function render() {
+  const grid = $('#grid');
+  const key = JSON.stringify(S.contestants);
+  if (grid.dataset.key !== key) {
+    grid.dataset.key = key;
+    grid.innerHTML = S.contestants.map((c, i) => `
+      <button class="c" data-id="${c.id}">
+        <span class="n">${i + 1}</span>
+        <div class="fr"><div class="ph" style="background-image:url('${esc(c.photo)}')"></div></div>
+        <div class="nm"><span class="gold-text">${esc(c.name)}</span></div>
+      </button>`).join('');
+  }
+  const mine = Number(localStorage.getItem(votedKey(S.round))) || null;
+  grid.querySelectorAll('.c').forEach((b) => b.classList.toggle('mine', Number(b.dataset.id) === mine));
+  const canVote = S.phase === 'voting' && !mine;
+  grid.classList.toggle('locked', !canVote);
+
+  const st = $('#status');
+  if (S.phase === 'voting' && !mine) {
+    st.innerHTML = '<div class="t">Дуртай оролцогчоо сонгоно уу</div><div class="time gold-text" id="tm"></div><div class="bar"><b id="tb"></b></div>';
+  } else if (S.phase === 'voting' && mine) {
+    st.innerHTML = '<div class="t">Таны санал бүртгэгдлээ. Баярлалаа!</div><div class="time gold-text" id="tm"></div><div class="bar"><b id="tb"></b></div>';
+  } else if (S.phase === 'idle') {
+    st.innerHTML = '<div class="t">Санал хураалт удахгүй эхэлнэ</div><div style="margin-top:6px;font-size:13px;color:rgba(255,243,196,.7)">Энэ хуудсыг нээлттэй байлгаарай</div>';
+  } else {
+    st.innerHTML = '<div class="t">Санал хураалт хаагдлаа</div><div style="margin-top:6px;font-size:13px;color:rgba(255,243,196,.7)">Үр дүнг том дэлгэцээс хараарай</div>';
+    $('#modal').classList.remove('open');
+  }
+}
+
+function tick() {
+  if (S && S.phase === 'voting' && S.endsAt) {
+    const left = Math.max(0, S.endsAt - (Date.now() + offset));
+    const sec = Math.ceil(left / 1000);
+    const tm = $('#tm'), tb = $('#tb');
+    if (tm) tm.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    if (tb) tb.style.transform = `scaleX(${left / (S.duration * 1000)})`;
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+
+$('#grid').addEventListener('click', (e) => {
+  const b = e.target.closest('.c'); if (!b || $('#grid').classList.contains('locked')) return;
+  pick = S.contestants.find((c) => c.id === Number(b.dataset.id));
+  $('#mph').style.backgroundImage = `url('${pick.photo}')`;
+  $('#mname').textContent = pick.name;
+  $('#modal').classList.add('open');
+});
+$('#cancel').onclick = () => $('#modal').classList.remove('open');
+$('#confirm').onclick = async () => {
+  if (busy || !pick) return; busy = true;
+  try {
+    const r = await fetch('/api/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contestantId: pick.id, voterId }) });
+    const j = await r.json();
+    if (j.ok || j.votedFor) localStorage.setItem(votedKey(S.round), j.votedFor);
+    if (!r.ok) toast(j.error || 'Алдаа гарлаа'); else toast('Баярлалаа! Санал бүртгэгдлээ');
+  } catch { toast('Сүлжээний алдаа. Дахин оролдоно уу'); }
+  busy = false; $('#modal').classList.remove('open'); render();
+};
+
+function connect() {
+  const es = new EventSource('/api/events');
+  es.onmessage = (e) => { S = JSON.parse(e.data); offset = S.serverNow - Date.now(); render(); };
+}
+connect();
+</script>
+</body>
+</html>

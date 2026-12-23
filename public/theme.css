@@ -1,0 +1,55 @@
+@import url('/fs/cinzel/600.css');
+@import url('/fs/cinzel/700.css');
+@import url('/fs/cinzel/900.css');
+@import url('/fs/cormorant-garamond/600.css');
+@import url('/fs/cormorant-garamond/700.css');
+@import url('/fs/montserrat/500.css');
+@import url('/fs/montserrat/600.css');
+@import url('/fs/montserrat/700.css');
+@import url('/fs/montserrat/800.css');
+@import url('/fs/great-vibes/400.css');
+
+:root {
+  --wine-900: #12000a;
+  --wine-800: #22000a;
+  --wine-700: #3d0010;
+  --wine-600: #5c0414;
+  --red-500: #b3121f;
+  --red-400: #e0262f;
+  --gold-100: #fff3c4;
+  --gold-300: #f3d27a;
+  --gold-500: #d4a437;
+  --gold-700: #8a6418;
+  --silver: linear-gradient(180deg, #ffffff 0%, #e9e9ee 30%, #8f8f99 50%, #f4f4f7 62%, #b9b9c2 80%, #ffffff 100%);
+  --gold: linear-gradient(180deg, #fff3c4 0%, #f3d27a 28%, #c8922c 52%, #f6dc8c 70%, #a8781e 100%);
+  --gold-h: linear-gradient(90deg, #8a6418, #f3d27a 25%, #fff3c4 50%, #f3d27a 75%, #8a6418);
+  --sans: 'Montserrat', system-ui, sans-serif;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --display: 'Cinzel', 'Cormorant Garamond', serif;
+  --script: 'Great Vibes', cursive;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: var(--sans); color: #fff; background: var(--wine-900); }
+
+.gold-text {
+  background: var(--gold);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.silver-text {
+  background: var(--silver);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.ub-logo { display: inline-flex; align-items: center; gap: .55em; font-family: var(--sans); font-weight: 500; letter-spacing: .02em; color: #fff; }
+.ub-logo i { display: block; width: 1.9em; height: 1.9em; border: .13em solid #fff; }
+.ub-logo sup { font-size: .4em; margin-left: .1em; }
+
+.btn-gold {
+  font: 700 16px var(--sans); letter-spacing: .06em; text-transform: uppercase;
+  color: #2a0a00; background: var(--gold); border: 0; border-radius: 999px;
+  padding: 14px 26px; cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(255,243,196,.5) inset, 0 6px 24px rgba(212,164,55,.35);
+}
+.btn-gold:disabled { filter: grayscale(.8) brightness(.6); cursor: not-allowed; }
