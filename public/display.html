@@ -10,11 +10,11 @@
   html, body { margin: 0; width: 100%; height: 100%; }
   #viewport { position: fixed; inset: 0; overflow: hidden; background: #000; }
   #stage {
-    position: absolute; left: 0; top: 0; width: 2560px; height: 1024px; overflow: hidden;
+    position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
     transform-origin: 0 0;
     background:
-      radial-gradient(ellipse 1300px 600px at 50% 46%, rgba(190, 20, 32, .55), transparent 70%),
-      radial-gradient(ellipse 2000px 900px at 50% 40%, #4a0412 0%, #22000a 60%, #0c0006 100%);
+      radial-gradient(ellipse 900px 620px at 50% 46%, rgba(190, 20, 32, .55), transparent 70%),
+      radial-gradient(ellipse 1400px 900px at 50% 40%, #4a0412 0%, #22000a 60%, #0c0006 100%);
   }
 
   /* ---- curtains ---- */
@@ -41,13 +41,13 @@
   }
   .valance-trim { position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--gold-h); z-index: 3; opacity: .8; }
   .beam {
-    position: absolute; top: -40px; width: 460px; height: 1100px; z-index: 0; pointer-events: none;
+    position: absolute; top: -40px; width: 420px; height: 1150px; z-index: 0; pointer-events: none;
     background: linear-gradient(180deg, rgba(255, 210, 200, .22), rgba(255, 80, 80, .05) 60%, transparent);
     clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); filter: blur(8px); mix-blend-mode: screen;
   }
   #sparkles { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
   .stage-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 240px; z-index: 0;
-    background: radial-gradient(ellipse 1300px 160px at 50% 100%, rgba(212,164,55,.18), transparent 70%); }
+    background: radial-gradient(ellipse 900px 160px at 50% 100%, rgba(212,164,55,.18), transparent 70%); }
 
   /* ---- header ---- */
   .logo { position: absolute; left: 70px; top: 54px; z-index: 5; font-size: 30px; }
@@ -74,7 +74,7 @@
 
   /* ---- center ---- */
   .goldmask {
-    position: absolute; left: 50%; top: 420px; width: 1100px; height: 970px; z-index: 3;
+    position: absolute; left: 50%; top: 440px; width: 1100px; height: 970px; z-index: 3;
     transform: translate(-50%, -50%); pointer-events: none;
     background: url('/img/goldmask.jpg') center / contain no-repeat;
     mix-blend-mode: screen; opacity: .2;
@@ -171,11 +171,11 @@
   .card { opacity: 1; }
   .card.behind { opacity: 0; transition: opacity .6s !important; }
 
-  #c1 { left: 205px;  top: 300px; }
-  #c2 { left: 635px;  top: 520px; }
-  #c3 { left: 1155px; top: 676px; transition: top .9s ease, transform .8s cubic-bezier(.3,1.4,.5,1), filter .8s; }
-  #c4 { left: 1675px; top: 520px; }
-  #c5 { left: 2105px; top: 300px; }
+  #c1 { left: 130px;  top: 300px; }
+  #c2 { left: 445px;  top: 540px; }
+  #c3 { left: 835px;  top: 684px; transition: top .9s ease, transform .8s cubic-bezier(.3,1.4,.5,1), filter .8s; }
+  #c4 { left: 1225px; top: 540px; }
+  #c5 { left: 1540px; top: 300px; }
   /* during results the centre card needs room for the heading above */
   .phase-results #c3 { top: 548px; }
 
@@ -203,15 +203,15 @@
 <body>
 <div id="viewport">
   <div id="stage" class="phase-idle">
-    <div class="beam" style="left:420px; transform: rotate(16deg)"></div>
-    <div class="beam" style="left:1050px"></div>
-    <div class="beam" style="right:420px; transform: rotate(-16deg)"></div>
+    <div class="beam" style="left:300px; transform: rotate(14deg)"></div>
+    <div class="beam" style="left:750px"></div>
+    <div class="beam" style="right:300px; transform: rotate(-14deg)"></div>
     <div class="stage-floor"></div>
     <div class="curtain left"></div>
     <div class="curtain right"></div>
     <div class="valance"></div>
     <div class="valance-trim"></div>
-    <canvas id="sparkles" width="2560" height="1024"></canvas>
+    <canvas id="sparkles" width="1920" height="1080"></canvas>
 
     <div class="logo ub-logo"><i></i><span>UB GROUP<sup>™</sup></span></div>
     <div class="status-pill" id="pill"><span class="dot"></span><span id="pillText">Бэлтгэл</span></div>
@@ -240,7 +240,7 @@
 
     <div id="cards"></div>
     <div id="spot"></div>
-    <canvas id="confetti" width="2560" height="1024"></canvas>
+    <canvas id="confetti" width="1920" height="1080"></canvas>
     <div id="final"><b class="gold-text" id="finalNum"></b></div>
   </div>
 </div>
@@ -250,9 +250,9 @@
 <script>
 const $ = (s) => document.querySelector(s);
 const stage = $('#stage');
-const W = 2560, H = 1024;
+const W = 1920, H = 1080;
 
-// ---------- scale 2560x1024 LED stage to window ----------
+// ---------- scale 1920x1080 stage to window ----------
 // Placement modes (saved per browser, or forced with ?x=&y=&w=&h= in the URL):
 //   auto    - fill the window; small aspect differences are stretched away, big ones letterboxed and centred
 //   fill    - always stretch to the whole window
@@ -479,13 +479,13 @@ async function revealResults(instant) {
   spotlight(winners, instant);
   if (!instant) {
     setTimeout(() => confetti(W / 2, 330, 260), 1100);
-    setTimeout(() => confetti(560, 220, 180), 1500);
-    setTimeout(() => confetti(W - 560, 220, 180), 1800);
+    setTimeout(() => confetti(420, 220, 180), 1500);
+    setTimeout(() => confetti(W - 420, 220, 180), 1800);
   }
 }
 
 // move the winner(s) to the centre of the stage and enlarge them
-const SPOT = { y: 610, scale: 1.4, gap: 560 };
+const SPOT = { y: 625, scale: 1.4, gap: 480 };
 function spotlight(els, instant) {
   stage.classList.add('spotlight');
   els.forEach((el, i) => {
